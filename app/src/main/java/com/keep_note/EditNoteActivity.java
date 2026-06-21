@@ -50,4 +50,10 @@ public class EditNoteActivity extends AppCompatActivity {
 
         finish();
     }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        binding = null;
+    }
 }

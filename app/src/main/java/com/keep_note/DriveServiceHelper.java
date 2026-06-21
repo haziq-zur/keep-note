@@ -7,11 +7,11 @@ import com.google.api.services.drive.Drive;
 import com.google.api.services.drive.model.File;
 import java.io.IOException;
 import java.util.Collections;
-import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class DriveServiceHelper {
-    private final Executor mExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService mExecutor = Executors.newSingleThreadExecutor();
     private final Drive mDriveService;
 
     public DriveServiceHelper(Drive driveService) {
@@ -34,5 +34,11 @@ public class DriveServiceHelper {
 
             return googleFile.getId();
         });
+    }
+
+    public void shutdown() {
+        if (mExecutor != null && !mExecutor.isShutdown()) {
+            mExecutor.shutdown();
+        }
     }
 }

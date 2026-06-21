@@ -129,11 +129,17 @@ public class MainActivity extends AppCompatActivity {
 
     private void handleSignInResult(Intent data) {
         GoogleSignIn.getSignedInAccountFromIntent(data)
-                .addOnSuccessListener(googleAccount -> {
+                .addOnSuccessListener(this, googleAccount -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
                     initializeDriveClient(googleAccount);
                     uploadNotesToDrive();
                 })
-                .addOnFailureListener(e -> {
+                .addOnFailureListener(this, e -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
                     Toast.makeText(this, "Sign in failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
@@ -157,11 +163,26 @@ public class MainActivity extends AppCompatActivity {
         if (driveServiceHelper == null) return;
 
         driveServiceHelper.uploadFile(noteManager.getNotesFile())
-                .addOnSuccessListener(fileId -> {
+                .addOnSuccessListener(this, fileId -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
                     Toast.makeText(this, "Uploaded to Drive! File ID: " + fileId, Toast.LENGTH_LONG).show();
                 })
-                .addOnFailureListener(e -> {
+                .addOnFailureListener(this, e -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
                     Toast.makeText(this, "Upload failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (driveServiceHelper != null) {
+            driveServiceHelper.shutdown();
+        }
+        binding = null;
     }
 }
