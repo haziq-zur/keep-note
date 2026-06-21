@@ -1,4 +1,4 @@
-package com.example.keep_note;
+package com.keep_note;
 
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;

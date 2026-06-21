@@ -1,4 +1,4 @@
-package com.example.keep_note;
+package com.keep_note;
 
 import org.junit.Test;
 

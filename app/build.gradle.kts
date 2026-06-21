@@ -3,17 +3,23 @@ plugins {
 }
 
 android {
-    namespace = "com.example.keep_note"
+    namespace = "com.keep_note"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.keep_note"
+        applicationId = "com.keep_note"
         minSdk = 27
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        externalNativeBuild {
+            cmake {
+                cppFlags += ""
+            }
+        }
     }
 
     buildTypes {
@@ -31,6 +37,12 @@ android {
     }
     buildFeatures {
         viewBinding = true
+    }
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
     packaging {
         resources {

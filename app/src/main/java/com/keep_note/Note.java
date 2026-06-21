@@ -1,4 +1,4 @@
-package com.example.keep_note;
+package com.keep_note;
 
 import java.io.Serializable;
 import java.util.UUID;
@@ -16,7 +16,15 @@ public class Note implements Serializable {
         this.timestamp = System.currentTimeMillis();
     }
 
+    public Note(String id, String title, String content, long timestamp) {
+        this.id = (id == null || id.isEmpty()) ? UUID.randomUUID().toString() : id;
+        this.title = title;
+        this.content = content;
+        this.timestamp = timestamp;
+    }
+
     public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
     public String getContent() { return content; }

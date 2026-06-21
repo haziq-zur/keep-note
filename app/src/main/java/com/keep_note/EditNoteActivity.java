@@ -1,16 +1,14 @@
-package com.example.keep_note;
+package com.keep_note;
 
 import android.os.Bundle;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
-import com.example.keep_note.databinding.ActivityEditNoteBinding;
-import java.util.List;
+import com.keep_note.databinding.ActivityEditNoteBinding;
 
 public class EditNoteActivity extends AppCompatActivity {
     private ActivityEditNoteBinding binding;
     private NoteManager noteManager;
     private Note currentNote;
-    private int notePosition = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -20,7 +18,6 @@ public class EditNoteActivity extends AppCompatActivity {
 
         noteManager = new NoteManager(this);
         currentNote = (Note) getIntent().getSerializableExtra("note");
-        notePosition = getIntent().getIntExtra("position", -1);
 
         if (currentNote != null) {
             binding.editTextTitle.setText(currentNote.getTitle());
@@ -39,19 +36,18 @@ public class EditNoteActivity extends AppCompatActivity {
             return;
         }
 
-        List<Note> notes = noteManager.loadNotes();
+        boolean didSave;
         if (currentNote == null) {
-            notes.add(new Note(title, content));
+            didSave = noteManager.createNote(title, content);
         } else {
-            currentNote.setTitle(title);
-            currentNote.setContent(content);
-            currentNote.setTimestamp(System.currentTimeMillis());
-            if (notePosition != -1) {
-                notes.set(notePosition, currentNote);
-            }
+            didSave = noteManager.updateNote(currentNote, title, content);
         }
 
-        noteManager.saveNotes(notes);
+        if (!didSave) {
+            Toast.makeText(this, "Unable to save note", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         finish();
     }
 }

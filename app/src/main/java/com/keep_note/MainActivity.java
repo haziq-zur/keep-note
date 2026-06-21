@@ -1,12 +1,13 @@
-package com.example.keep_note;
+package com.keep_note;
 
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import com.example.keep_note.databinding.ActivityMainBinding;
+import com.keep_note.databinding.ActivityMainBinding;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
@@ -25,6 +26,7 @@ public class MainActivity extends AppCompatActivity {
     private NoteAdapter adapter;
     private NoteManager noteManager;
     private DriveServiceHelper driveServiceHelper;
+    private String currentQuery = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,6 +36,7 @@ public class MainActivity extends AppCompatActivity {
 
         noteManager = new NoteManager(this);
         setupRecyclerView();
+        setupSearch();
 
         binding.fabAdd.setOnClickListener(v -> {
             startActivity(new Intent(this, EditNoteActivity.class));
@@ -45,20 +48,66 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupRecyclerView() {
-        adapter = new NoteAdapter(noteManager.loadNotes(), (note, position) -> {
-            Intent intent = new Intent(this, EditNoteActivity.class);
-            intent.putExtra("note", note);
-            intent.putExtra("position", position);
-            startActivity(intent);
-        });
+        adapter = new NoteAdapter(
+                noteManager.loadNotes(),
+                (note, position) -> {
+                    Intent intent = new Intent(this, EditNoteActivity.class);
+                    intent.putExtra("note", note);
+                    intent.putExtra("position", position);
+                    startActivity(intent);
+                },
+                (note, position) -> showDeleteDialog(note));
         binding.recyclerView.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerView.setAdapter(adapter);
+    }
+
+    private void setupSearch() {
+        binding.searchView.setOnQueryTextListener(new androidx.appcompat.widget.SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                currentQuery = query != null ? query : "";
+                applySearch();
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                currentQuery = newText != null ? newText : "";
+                applySearch();
+                return true;
+            }
+        });
+    }
+
+    private void applySearch() {
+        adapter.updateNotes(noteManager.searchNotes(currentQuery));
+    }
+
+    private void showDeleteDialog(Note note) {
+        if (note == null) {
+            return;
+        }
+
+        String title = note.getTitle() != null && !note.getTitle().isEmpty() ? note.getTitle() : "this note";
+        new AlertDialog.Builder(this)
+                .setTitle("Delete note")
+                .setMessage("Delete \"" + title + "\"?")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Delete", (dialog, which) -> {
+                    boolean deleted = noteManager.deleteNote(note.getId());
+                    if (!deleted) {
+                        Toast.makeText(this, "Unable to delete note", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    applySearch();
+                })
+                .show();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        adapter.updateNotes(noteManager.loadNotes());
+        applySearch();
     }
 
     private void requestSignIn() {

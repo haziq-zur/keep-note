@@ -1,4 +1,4 @@
-package com.example.keep_note;
+package com.keep_note;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,15 +10,21 @@ import java.util.List;
 
 public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder> {
     private List<Note> notes;
-    private OnNoteClickListener listener;
+    private final OnNoteClickListener clickListener;
+    private final OnNoteLongClickListener longClickListener;
 
     public interface OnNoteClickListener {
         void onNoteClick(Note note, int position);
     }
 
-    public NoteAdapter(List<Note> notes, OnNoteClickListener listener) {
+    public interface OnNoteLongClickListener {
+        void onNoteLongClick(Note note, int position);
+    }
+
+    public NoteAdapter(List<Note> notes, OnNoteClickListener clickListener, OnNoteLongClickListener longClickListener) {
         this.notes = notes;
-        this.listener = listener;
+        this.clickListener = clickListener;
+        this.longClickListener = longClickListener;
     }
 
     @NonNull
@@ -33,7 +39,14 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
         Note note = notes.get(position);
         holder.textViewTitle.setText(note.getTitle());
         holder.textViewContent.setText(note.getContent());
-        holder.itemView.setOnClickListener(v -> listener.onNoteClick(note, position));
+        holder.itemView.setOnClickListener(v -> clickListener.onNoteClick(note, position));
+        holder.itemView.setOnLongClickListener(v -> {
+            if (longClickListener != null) {
+                longClickListener.onNoteLongClick(note, position);
+                return true;
+            }
+            return false;
+        });
     }
 
     @Override
